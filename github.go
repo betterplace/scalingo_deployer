@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/url"
 
-	"github.com/google/go-github/v32/github"
+	"github.com/google/go-github/v93/github"
 	"golang.org/x/oauth2"
 )
 
@@ -31,12 +31,15 @@ func archiveDownloadURL(config Config) string {
 	)
 	tc := oauth2.NewClient(ctx, ts)
 
-	client := github.NewClient(tc)
+	client, err := github.NewClient(github.WithHTTPClient(tc))
+	if err != nil {
+		panic(err)
+	}
 
 	options := github.RepositoryContentGetOptions{
 		Ref: config.GitRef,
 	}
-	downloadURL, _, err := client.Repositories.GetArchiveLink(ctx, config.GithubOwner(), config.GithubRepo(), github.Tarball, &options, true)
+	downloadURL, _, err := client.Repositories.GetArchiveLink(ctx, config.GithubOwner(), config.GithubRepo(), github.Tarball, &options, 0)
 	if err != nil {
 		panic(err)
 	}

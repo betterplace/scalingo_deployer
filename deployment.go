@@ -3,12 +3,11 @@ package scalingo_deployer
 import (
 	"context"
 	"fmt"
-	"io"
 	"log"
 	"os"
 	"time"
 
-	scalingo "github.com/Scalingo/go-scalingo/v7"
+	scalingo "github.com/Scalingo/go-scalingo/v11"
 )
 
 var ctx context.Context
@@ -34,11 +33,7 @@ func newScalingoClient(config Config) *scalingo.Client {
 // deployment details. The function panics if it fails to retrieve the logs or
 // read the response body.
 func buildDeploymentOutput(config Config, client *scalingo.Client, deployment *scalingo.Deployment) string {
-	res, err := client.DeploymentLogs(ctx, deployment.Links.Output)
-	if err != nil {
-		panic(err)
-	}
-	body, err := io.ReadAll(res.Body)
+	body, err := client.DeploymentLogs(ctx, deployment.Links.Output)
 	if err != nil {
 		panic(err)
 	}
@@ -48,7 +43,7 @@ func buildDeploymentOutput(config Config, client *scalingo.Client, deployment *s
 		config.GithubOwnerRepo,
 		config.ScalingoApp,
 		deployment.Status,
-		string(body),
+		body,
 	)
 }
 
